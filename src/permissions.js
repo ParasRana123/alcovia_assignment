@@ -1,9 +1,9 @@
-const { AppError } = require('./errors');
+import { AppError } from './errors.js';
 
-const VALID_ROLES = ['teen', 'parent', 'coach'];
+export const VALID_ROLES = ['teen', 'parent', 'coach'];
 
 // Verify that caller_id and role are valid and belong to a real record
-function authenticateCaller(callerId, role, store) {
+export function authenticateCaller(callerId, role, store) {
   if (typeof callerId !== 'string' || !callerId.trim()) {
     throw new AppError('invalid_request', 'caller_id is required');
   }
@@ -35,7 +35,7 @@ function authenticateCaller(callerId, role, store) {
 }
 
 // Return the list of student_ids this caller is allowed to view or act on
-function getAllowedStudentIds(caller) {
+export function getAllowedStudentIds(caller) {
   if (caller.role === 'teen') {
     return [caller.callerId];
   }
@@ -48,7 +48,7 @@ function getAllowedStudentIds(caller) {
 }
 
 // Ensure the target student exists and the caller is authorized to access them
-function requireStudentAccess(caller, studentId, store) {
+export function requireStudentAccess(caller, studentId, store) {
   if (typeof studentId !== 'string' || !studentId.trim()) {
     throw new AppError('invalid_request', 'student_id is required');
   }
@@ -69,14 +69,6 @@ function requireStudentAccess(caller, studentId, store) {
 }
 
 // Only coaches can see internal-audience FAQs and internal session notes
-function canViewInternalContent(caller) {
+export function canViewInternalContent(caller) {
   return caller.role === 'coach';
 }
-
-module.exports = {
-  VALID_ROLES,
-  authenticateCaller,
-  getAllowedStudentIds,
-  requireStudentAccess,
-  canViewInternalContent,
-};

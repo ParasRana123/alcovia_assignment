@@ -1,5 +1,9 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const ACTIONS_LOG_PATH = path.join(__dirname, '..', 'actions_log.jsonl');
@@ -12,7 +16,7 @@ function readJson(fileName) {
 }
 
 // Convert DD/MM/YYYY dates (found in a few progress logs) to YYYY-MM-DD
-function normalizeDate(dateStr) {
+export function normalizeDate(dateStr) {
   if (typeof dateStr !== 'string') return dateStr;
   const match = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (!match) return dateStr;
@@ -34,7 +38,7 @@ function dedupeSessions(sessions) {
   return result;
 }
 
-function loadData() {
+export function loadData() {
   const students = readJson('students.json').map((student) => ({
     ...student,
     name: student.name.trim(),
@@ -70,23 +74,16 @@ function loadData() {
   return store;
 }
 
-function getStore() {
+export function getStore() {
   if (!store) {
     loadData();
   }
   return store;
 }
 
-function resetData() {
+export function resetData() {
   if (fs.existsSync(ACTIONS_LOG_PATH)) {
     fs.unlinkSync(ACTIONS_LOG_PATH);
   }
   return loadData();
 }
-
-module.exports = {
-  loadData,
-  getStore,
-  resetData,
-  normalizeDate,
-};

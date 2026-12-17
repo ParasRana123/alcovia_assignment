@@ -5,7 +5,7 @@ const STATUS_BY_CODE = {
   not_found: 404,
 };
 
-class AppError extends Error {
+export class AppError extends Error {
   constructor(code, message, statusCode) {
     super(message);
     this.name = 'AppError';
@@ -14,14 +14,14 @@ class AppError extends Error {
   }
 }
 
-function sendSuccess(res, data, statusCode = 200) {
+export function sendSuccess(res, data, statusCode = 200) {
   return res.status(statusCode).json({
     ok: true,
     data,
   });
 }
 
-function sendError(res, code, message, statusCode = 400) {
+export function sendError(res, code, message, statusCode = 400) {
   return res.status(statusCode).json({
     ok: false,
     error: {
@@ -32,7 +32,7 @@ function sendError(res, code, message, statusCode = 400) {
 }
 
 // Centralized Express error-handling middleware
-function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, next) {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return sendError(res, 'invalid_request', 'Invalid JSON request body', 400);
   }
@@ -44,10 +44,3 @@ function errorHandler(err, req, res, next) {
   console.error('Unexpected error:', err);
   return sendError(res, 'invalid_request', 'Something went wrong on the server', 500);
 }
-
-module.exports = {
-  AppError,
-  sendSuccess,
-  sendError,
-  errorHandler,
-};

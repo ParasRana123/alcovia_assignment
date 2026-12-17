@@ -2,6 +2,7 @@
   "name": "alcovia-assistant-tools",
   "version": "1.0.0",
   "description": "Tool layer backend for the Alcovia AI assistant",
+  "type": "module",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js"

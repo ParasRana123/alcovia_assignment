@@ -1,8 +1,8 @@
-const express = require('express');
-const { getStore, loadData, resetData } = require('./dataLoader');
-const { AppError, sendSuccess, errorHandler } = require('./errors');
+import express from 'express';
+import { getStore, loadData, resetData } from './dataLoader.js';
+import { AppError, sendSuccess, errorHandler } from './errors.js';
 
-function createApp() {
+export function createApp() {
   const app = express();
 
   // Load dataset into memory on startup
@@ -31,5 +31,3 @@ function createApp() {
 
   return app;
 }
-
-module.exports = { createApp };
