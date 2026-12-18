@@ -5,7 +5,9 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const ACTIONS_LOG_PATH = path.join(__dirname, '..', 'actions_log.jsonl');
+export const ACTIONS_LOG_PATH = process.env.VERCEL
+  ? '/tmp/actions_log.jsonl'
+  : path.join(__dirname, '..', 'actions_log.jsonl');
 
 // Convert a timestamp to YYYY-MM in Asia/Kolkata (+05:30)
 export function getIstMonthKey(studentId, timestampMs) {
