@@ -11,6 +11,10 @@ test('negative cases and business rule refusals', async (t) => {
     assert.equal(unknownTool.status, 404);
     assert.equal(unknownTool.body.error.code, 'not_found');
 
+    const unknownToolGet = await requestJson(srv.port, 'GET', '/tools/delete_student');
+    assert.equal(unknownToolGet.status, 404);
+    assert.equal(unknownToolGet.body.error.code, 'not_found');
+
     const unknownRoute = await requestJson(srv.port, 'GET', '/unknown');
     assert.equal(unknownRoute.status, 404);
     assert.equal(unknownRoute.body.error.code, 'not_found');

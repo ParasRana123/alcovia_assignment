@@ -33,6 +33,11 @@ test('positive cases', async (t) => {
       assert.ok(tool.description);
       assert.equal(tool.input_schema.type, 'object');
     }
+
+    const toolDetail = await requestJson(srv.port, 'GET', '/tools/list_students');
+    assert.equal(toolDetail.status, 200);
+    assert.equal(toolDetail.body.data.tool.name, 'list_students');
+    assert.equal(toolDetail.body.data.usage.method, 'POST');
   });
 
   await t.test('all 8 sample_calls.json examples return exact expected output', async () => {

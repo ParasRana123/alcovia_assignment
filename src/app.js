@@ -34,6 +34,27 @@ export function createApp() {
     return sendSuccess(res, { tools: TOOL_DEFINITIONS });
   });
 
+  app.get('/tools/:toolName', (req, res) => {
+    const { toolName } = req.params;
+    const tool = TOOL_DEFINITIONS.find((item) => item.name === toolName);
+    if (!tool) {
+      throw new AppError('not_found', `Unknown tool: ${toolName}`);
+    }
+
+    return sendSuccess(res, {
+      tool,
+      usage: {
+        method: 'POST',
+        path: `/tools/${toolName}`,
+        body: {
+          caller_id: 'P001',
+          role: 'parent',
+          args: {},
+        },
+      },
+    });
+  });
+
   app.post('/tools/:toolName', (req, res) => {
     const { toolName } = req.params;
     if (!Object.hasOwn(TOOL_HANDLERS, toolName)) {
