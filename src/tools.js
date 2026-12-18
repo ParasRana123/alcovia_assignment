@@ -231,9 +231,18 @@ function rescheduleSession(caller, args, store) {
     throw new AppError('invalid_request', `Cannot reschedule a ${session.status} session`);
   }
 
+  const rawNewDatetime = args.new_datetime.trim();
+  // Require both time and explicit timezone offset so date-only strings don't default to 00:00Z
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawNewDatetime)) {
+    throw new AppError('needs_clarification', 'Please specify a time and timezone for new_datetime (e.g. 2026-12-28T17:30:00+05:30)');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(rawNewDatetime)) {
+    throw new AppError('invalid_request', 'new_datetime must be a valid ISO-8601 datetime with timezone (e.g. 2026-12-28T17:30:00+05:30)');
+  }
+
   const nowMs = Date.parse(store.meta.now);
   const currentStartMs = Date.parse(session.start);
-  const newStartMs = Date.parse(args.new_datetime.trim());
+  const newStartMs = Date.parse(rawNewDatetime);
 
   if (Number.isNaN(newStartMs)) {
     throw new AppError('invalid_request', 'new_datetime must be a valid ISO-8601 datetime');

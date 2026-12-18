@@ -138,5 +138,13 @@ test('negative cases and business rule refusals', async (t) => {
       new_datetime: '2026-12-24T17:00:00+05:30',
     });
     assert.equal(studentConflict.status, 400);
+
+    // Date-only new_datetime without time/timezone asks for clarification
+    const dateOnly = await callTool(srv.port, 'reschedule_session', 'P014', 'parent', {
+      session_id: 'S005',
+      new_datetime: '2026-12-28',
+    });
+    assert.equal(dateOnly.status, 400);
+    assert.equal(dateOnly.body.error.code, 'needs_clarification');
   });
 });
