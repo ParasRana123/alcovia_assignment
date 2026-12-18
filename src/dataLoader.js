@@ -69,6 +69,7 @@ export function loadData() {
     meta,
     tasks: [],
     feedback: [],
+    rescheduleCounts: new Map(),
   };
 
   return store;
