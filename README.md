@@ -11,8 +11,10 @@ npm start
 
 The server starts on `http://localhost:3000` (or `process.env.PORT`).
 
-Available foundation endpoints:
+Available endpoints:
 - `GET /health` — basic service check and current synthetic time (`meta.json`)
+- `GET /tools` — lists the 8 tools with descriptions and JSON argument schemas
+- `POST /tools/<tool_name>` — executes a tool with `{ caller_id, role, args }`
 - `POST /reset` — reloads the original `data/` JSON files into memory and clears `actions_log.jsonl`
 
 ---
