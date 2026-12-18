@@ -9,6 +9,12 @@ npm install
 npm start
 ```
 
+To run the test suite:
+
+```bash
+npm test
+```
+
 The server starts on `http://localhost:3000` (or `process.env.PORT`).
 
 Available endpoints:
