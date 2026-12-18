@@ -1,16 +1,10 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import { AppError } from './errors.js';
+import { appendAction, getIstMonthKey } from './actionStore.js';
 import {
   getAllowedStudentIds,
   requireStudentAccess,
   canViewInternalContent,
 } from './permissions.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const ACTIONS_LOG_PATH = path.join(__dirname, '..', 'actions_log.jsonl');
 
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
 const STOP_WORDS = new Set([
@@ -19,10 +13,6 @@ const STOP_WORDS = new Set([
   'to', 'of', 'for', 'in', 'on', 'at', 'by', 'with', 'from',
   'what', 'how', 'when', 'where', 'which', 'who', 'can', 'there',
 ]);
-
-function appendActionLog(entry) {
-  fs.appendFileSync(ACTIONS_LOG_PATH, JSON.stringify(entry) + '\n', 'utf8');
-}
 
 function formatSession(session) {
   return {
@@ -262,7 +252,7 @@ function rescheduleSession(caller, args, store) {
   }
 
   // Enforce monthly reschedule cap (3 per student per calendar month)
-  const monthKey = `${student.student_id}:${toIstDateString(nowMs).slice(0, 7)}`;
+  const monthKey = getIstMonthKey(student.student_id, nowMs);
   const usedThisMonth = store.rescheduleCounts.get(monthKey) || 0;
   if (usedThisMonth >= 3) {
     throw new AppError('invalid_request', 'Monthly reschedule limit (3 per month) reached for this student');
@@ -287,7 +277,7 @@ function rescheduleSession(caller, args, store) {
   session.start = args.new_datetime.trim();
   store.rescheduleCounts.set(monthKey, usedThisMonth + 1);
 
-  appendActionLog({
+  appendAction({
     timestamp: store.meta.now,
     tool: 'reschedule_session',
     caller_id: caller.callerId,
@@ -325,7 +315,7 @@ function escalateToCoach(caller, args, store) {
 
   store.tasks.push(taskRecord);
 
-  appendActionLog({
+  appendAction({
     timestamp: store.meta.now,
     tool: 'escalate_to_coach',
     caller_id: caller.callerId,
@@ -362,7 +352,7 @@ function logFeedback(caller, args, store) {
 
   store.feedback.push(feedbackRecord);
 
-  appendActionLog({
+  appendAction({
     timestamp: store.meta.now,
     tool: 'log_feedback',
     caller_id: caller.callerId,
