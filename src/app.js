@@ -12,6 +12,16 @@ export function createApp() {
 
   app.use(express.json());
 
+  app.get('/', (req, res) => {
+    const store = getStore();
+    return sendSuccess(res, {
+      service: 'Alcovia Assistant Tool Service',
+      status: 'ok',
+      now: store.meta.now,
+      endpoints: ['GET /health', 'GET /tools', 'POST /tools/:toolName', 'POST /reset'],
+    });
+  });
+
   app.get('/health', (req, res) => {
     const store = getStore();
     return sendSuccess(res, {

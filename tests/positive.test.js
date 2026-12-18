@@ -12,7 +12,12 @@ test('positive cases', async (t) => {
   const srv = await startTestServer();
   t.after(() => srv.close());
 
-  await t.test('GET /health and GET /tools return expected metadata', async () => {
+  await t.test('GET /, GET /health, and GET /tools return expected metadata', async () => {
+    const root = await requestJson(srv.port, 'GET', '/');
+    assert.equal(root.status, 200);
+    assert.equal(root.body.ok, true);
+    assert.equal(root.body.data.status, 'ok');
+
     const health = await requestJson(srv.port, 'GET', '/health');
     assert.equal(health.status, 200);
     assert.deepEqual(health.body, {
