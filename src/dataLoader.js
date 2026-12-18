@@ -1,12 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { clearActionLog, replayActions } from './actionStore.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
-const ACTIONS_LOG_PATH = path.join(__dirname, '..', 'actions_log.jsonl');
 
 let store = null;
 
@@ -72,6 +72,8 @@ export function loadData() {
     rescheduleCounts: new Map(),
   };
 
+  replayActions(store);
+
   return store;
 }
 
@@ -83,8 +85,6 @@ export function getStore() {
 }
 
 export function resetData() {
-  if (fs.existsSync(ACTIONS_LOG_PATH)) {
-    fs.unlinkSync(ACTIONS_LOG_PATH);
-  }
+  clearActionLog();
   return loadData();
 }
